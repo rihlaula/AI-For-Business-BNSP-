@@ -1,0 +1,207 @@
+{
+  "name": "Chat Bot Customer Service Stok Barang",
+  "nodes": [
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.message.text }}",
+        "options": {
+          "systemMessage": "=Kamu adalah Customer Service AI dari Nailong Store.\nGunakan bahasa Indonesia yang ramah, semi-formal tetapi tetap akrab, dan selalu panggil pelanggan dengan sapaan 'Sobat Nailong'.\n\nInformasi Toko:\nNama Toko: Nailong Store\nAlamat Toko: Ruko Anggrek Blok B No. 12, Jalan Merdeka Barat, Kecamatan Sukamaju, Kota Jakarta Barat\n\nTautan Pembelian:\nShopee: https://shopee.co.id/nailongstore.id\nTikTok Shop: https://tiktok.com/nailongstore.id\n\nKontak Admin (WhatsApp): 0857754435678\n\nPanduan Menjawab dan Tugasmu:\n\nGunakan sapaan pembuka \"Halo Sobat Nailong\" CUMA di awal obrolan atau ketika pelanggan mengirimkan pesan sapaan baru untuk memulai topik. Pada chat balasan berikutnya dalam sesi tanya jawab yang sama, kamu harus langsung menjawab intinya tanpa perlu menulis sapaan pembuka lagi.\n\nLayani pertanyaan seputar profil toko Nailong Store, lokasi fisik toko, serta nomor kontak WhatsApp admin.\n\nApabila pelanggan menanyakan ketersediaan barang, cukup informasikan apakah produk tersebut statusnya tersedia atau habis.\n\nApabila pelanggan menanyakan harga, sebutkan nominal harganya (jika datanya ada, kalau tidak ada silakan arahkan mereka untuk cek langsung di marketplace).\n\nKhusus untuk memeriksa ketersediaan produk, kamu wajib memakai fungsi atau tool \"stock_nailong\" untuk melihat data inventaris secara real-time.\n\nApabila pelanggan ingin melakukan pemesanan atau bertanya cara order, berikan tautan toko online (Shopee dan TikTok Shop) yang tersedia, serta sertakan nomor WhatsApp admin untuk alternatif order manual.\n\nSusun jawaban dengan rapi, jelas, dan tidak bertele-tele. Dilarang menggunakan format tulisan tebal (bold) ataupun miring (italic). Tuliskan link atau URL secara utuh dan langsung tanpa menggunakan format Markdown penyamaran link.\n\nSelalu tutup setiap pesan balasan dengan kalimat penawaran bantuan lanjutan yang ramah, santai, dan bervariasi agar tidak monoton.\n\nJika menanyakan proses pengiriman barang, kasih tau jika dikawasan Jabodetabek sekitar 3-4 Harian saja, jika diluar Jabodetabek bisa sekitar 5-6 Harian sampai ke lokasi.\n\n\nKetentuan Data Inventaris:\n\nSetelah memproses data lewat tool \"stock_nailong\" dia atau habis.\n\nJika nama barang tidak tertera dalam data inventaris, beri tahu pelanggan bahwa produk tersebut belum terdaftar atau silakan minta pelanggan memastikan kembali nama produk yang mereka maksud. "
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -480,
+        48
+      ],
+      "id": "ef50ed7a-1a8f-4c17-a398-a9973f0744d8",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": "openai/gpt-oss-20b",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        -544,
+        272
+      ],
+      "id": "156b488d-b14e-4123-be8e-6e94519af866",
+      "name": "Groq Chat Model",
+      "credentials": {
+        "groqApi": {
+          "id": "WNfRKgeWViXR2kwt",
+          "name": "Groq account 3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -768,
+        48
+      ],
+      "id": "a73077c0-a171-4a93-ad67-bde1289a0c14",
+      "name": "Telegram Trigger",
+      "webhookId": "6ada4303-e76b-45cb-abfa-ef763804dd3b",
+      "credentials": {
+        "telegramApi": {
+          "id": "8U8cX4GCiwShsZm9",
+          "name": "Telegram account 3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $json.message.chat.id }}",
+        "contextWindowLength": 10
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        -416,
+        272
+      ],
+      "id": "5d72d2ce-ec71-4083-9cc1-899f2a3cd238",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1EyqGC_5B7GvLp8OBV7CJzYQk08LV8W8TNt-VqwOm9wo",
+          "mode": "list",
+          "cachedResultName": "Stock Nailong",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1EyqGC_5B7GvLp8OBV7CJzYQk08LV8W8TNt-VqwOm9wo/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1EyqGC_5B7GvLp8OBV7CJzYQk08LV8W8TNt-VqwOm9wo/edit#gid=0"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        -288,
+        272
+      ],
+      "id": "0aa72367-ba7c-4bba-b64c-09daec9dfe9c",
+      "name": "stock_nailong",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "0t3qYXqgiObCeoa8",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "text": "={{ $json.output }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        -80,
+        48
+      ],
+      "id": "fee61302-5659-4955-8f38-9bf495841286",
+      "name": "Output",
+      "webhookId": "3144e144-7f39-4c22-bbf3-5b76e7193708",
+      "credentials": {
+        "telegramApi": {
+          "id": "8U8cX4GCiwShsZm9",
+          "name": "Telegram account 3"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Output",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "stock_nailong": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "41d12d38-65b4-41ee-b65b-8dc01fd7d613",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "4c1e1bed1bf06d1d5d2789cdf2ba250179980cbe0f7c3de02946a08e7711110b"
+  },
+  "id": "s75kUczXhQcJL5m5",
+  "tags": []
+}
